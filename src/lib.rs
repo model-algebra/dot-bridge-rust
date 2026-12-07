@@ -5,8 +5,8 @@ mod bridge;
 pub mod dot;
 
 pub use bridge::{
-    DotBridge, DotBridgeOptions, DotSetBridge, EDGE_LIGHTNESS, EDGE_SATURATION, RankDir, edge_colors, hsl_to_hex,
-    type_text,
+    DotBridge, DotBridgeOptions, DotSetBridge, EDGE_LIGHTNESS, EDGE_SATURATION, RankDir,
+    edge_colors, hsl_to_hex, type_text,
 };
 pub use dot::{AttributeValue, Attributes, attribute_list, attributes, quote_id, record_text};
 

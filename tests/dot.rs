@@ -15,7 +15,10 @@ fn set(json: &[Value]) -> ModelSet {
 }
 
 fn shop() -> Vec<Value> {
-    ["user", "delivery_type", "discount", "product", "order"].iter().map(|n| read(&format!("shop_database/{n}.json"))).collect()
+    ["user", "delivery_type", "discount", "product", "order"]
+        .iter()
+        .map(|n| read(&format!("shop_database/{n}.json")))
+        .collect()
 }
 
 fn events() -> Vec<Value> {
@@ -32,12 +35,25 @@ fn has_dot() -> bool {
 
 /// Renders with Graphviz; fails on warnings.
 fn render(dot: &str, format: &str) -> String {
-    let mut child = Command::new("dot").arg(format!("-T{format}"))
-        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-    child.stdin.take().unwrap().write_all(dot.as_bytes()).unwrap();
+    let mut child = Command::new("dot")
+        .arg(format!("-T{format}"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(dot.as_bytes())
+        .unwrap();
     let output = child.wait_with_output().unwrap();
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(output.status.success() && stderr.trim().is_empty(), "dot: {stderr}");
+    assert!(
+        output.status.success() && stderr.trim().is_empty(),
+        "dot: {stderr}"
+    );
     String::from_utf8(output.stdout).unwrap()
 }
 
@@ -60,8 +76,25 @@ fn output_is_the_one_of_the_typescript_bridge() {
         ("order", DotBridge::default().to_target(&Model::from_json(&shop()[4]).unwrap()).unwrap()),
         ("odd", DotSetBridge::default().to_target(&set(&[json!({ "metadata": { "name": "Odd {name}", "version": "1" }, "fields": [{ "name": "a|b <c> \"d\" \\e", "type": "TEXT" }] })])).unwrap()),
     ];
-    let examples = ["all_types_model.json", "person_search_model.json", "user_core_model.json", "user_db_model.json", "user_extended_model.json", "user_core_add_extended.json"];
-    let examples: Vec<(&str, String)> = examples.iter().map(|n| (*n, DotBridge::default().to_target(&Model::from_json(&read(n)).unwrap()).unwrap())).collect();
+    let examples = [
+        "all_types_model.json",
+        "person_search_model.json",
+        "user_core_model.json",
+        "user_db_model.json",
+        "user_extended_model.json",
+        "user_core_add_extended.json",
+    ];
+    let examples: Vec<(&str, String)> = examples
+        .iter()
+        .map(|n| {
+            (
+                *n,
+                DotBridge::default()
+                    .to_target(&Model::from_json(&read(n)).unwrap())
+                    .unwrap(),
+            )
+        })
+        .collect();
     for (name, dot) in cases.iter().chain(examples.iter()) {
         assert_eq!(*dot, golden(name), "{name}");
         if has_dot() {
@@ -88,24 +121,57 @@ fn rows_and_edges() {
     assert!(dot.contains("\t\"Tag\" [shape=\"box\", style=\"dashed\"];"));
     assert!(dot.contains(r"<f2> price\ range\ :\ DECIMAL(8,2)\l"));
     assert!(!dot.contains("color="));
-    assert!(DotSetBridge::default().to_model(&"digraph {}".to_string()).unwrap_err().to_string().contains("not supported"));
-    assert!(DotBridge::default().to_model(&"digraph {}".to_string()).unwrap_err().to_string().contains("not supported"));
+    assert!(
+        DotSetBridge::default()
+            .to_model(&"digraph {}".to_string())
+            .unwrap_err()
+            .to_string()
+            .contains("not supported")
+    );
+    assert!(
+        DotBridge::default()
+            .to_model(&"digraph {}".to_string())
+            .unwrap_err()
+            .to_string()
+            .contains("not supported")
+    );
 }
 
 #[test]
 fn type_texts() {
     let p = |v: Value| v.as_object().cloned();
     assert_eq!(type_text("STRING", None), "STRING");
-    assert_eq!(type_text("STRING", p(json!({ "length": 20 })).as_ref()), "STRING(20)");
-    assert_eq!(type_text("DECIMAL", p(json!({ "precision": 12 })).as_ref()), "DECIMAL(12)");
-    assert_eq!(type_text("TIMESTAMP_TZ", p(json!({ "precision": 3 })).as_ref()), "TIMESTAMP_TZ(3)");
-    assert_eq!(type_text("ARRAY", p(json!({ "items": { "type": "STRING", "parameters": { "length": 5 } } })).as_ref()), "ARRAY(STRING(5))");
-    assert_eq!(type_text("ENUM", p(json!({ "values": ["A"] })).as_ref()), "ENUM");
+    assert_eq!(
+        type_text("STRING", p(json!({ "length": 20 })).as_ref()),
+        "STRING(20)"
+    );
+    assert_eq!(
+        type_text("DECIMAL", p(json!({ "precision": 12 })).as_ref()),
+        "DECIMAL(12)"
+    );
+    assert_eq!(
+        type_text("TIMESTAMP_TZ", p(json!({ "precision": 3 })).as_ref()),
+        "TIMESTAMP_TZ(3)"
+    );
+    assert_eq!(
+        type_text(
+            "ARRAY",
+            p(json!({ "items": { "type": "STRING", "parameters": { "length": 5 } } })).as_ref()
+        ),
+        "ARRAY(STRING(5))"
+    );
+    assert_eq!(
+        type_text("ENUM", p(json!({ "values": ["A"] })).as_ref()),
+        "ENUM"
+    );
 }
 
 #[test]
 fn escaping() {
-    assert_eq!(record_text("a {b} | <c> \"d\" \\e\nf"), r#"a\ \{b\}\ \|\ \<c\>\ \"d\"\ \\e\ f"#);
+    assert_eq!(
+        record_text("a {b} | <c> \"d\" \\e\nf"),
+        r#"a\ \{b\}\ \|\ \<c\>\ \"d\"\ \\e\ f"#
+    );
     assert_eq!(quote_id("a \"b\" \\c\nd"), r#""a \"b\" \\c\nd""#);
 }
 
@@ -121,11 +187,19 @@ fn colors() {
     let colors = edge_colors(&edges);
     let mut sorted = colors.clone();
     sorted.sort();
-    let mut hues: Vec<String> = (0..6).map(|i| hsl_to_hex(i as f64 / 6.0, 0.85, 0.4)).collect();
+    let mut hues: Vec<String> = (0..6)
+        .map(|i| hsl_to_hex(i as f64 / 6.0, 0.85, 0.4))
+        .collect();
     hues.sort();
     assert_eq!(sorted, hues);
     let reversed: Vec<(&str, &str)> = edges.iter().rev().cloned().collect();
-    assert_eq!(edge_colors(&reversed), colors.iter().rev().cloned().collect::<Vec<_>>());
+    assert_eq!(
+        edge_colors(&reversed),
+        colors.iter().rev().cloned().collect::<Vec<_>>()
+    );
     assert!(edge_colors(&[]).is_empty());
-    assert_eq!(edge_colors(&[("A", "B"), ("A", "B")]), [hsl_to_hex(0.0, 0.85, 0.4), hsl_to_hex(0.5, 0.85, 0.4)]);
+    assert_eq!(
+        edge_colors(&[("A", "B"), ("A", "B")]),
+        [hsl_to_hex(0.0, 0.85, 0.4), hsl_to_hex(0.5, 0.85, 0.4)]
+    );
 }

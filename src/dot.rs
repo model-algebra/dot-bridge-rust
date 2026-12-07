@@ -52,7 +52,10 @@ pub type Attributes = IndexMap<String, Option<AttributeValue>>;
 
 /// Attributes from pairs, e.g. `attributes([("splines", "ortho".into())])`.
 pub fn attributes<const N: usize>(pairs: [(&str, AttributeValue); N]) -> Attributes {
-    pairs.into_iter().map(|(k, v)| (k.to_string(), Some(v))).collect()
+    pairs
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), Some(v)))
+        .collect()
 }
 
 /// `base` with `extra` added to it or replacing its values, like `{ ...base, ...extra }`.
@@ -66,7 +69,8 @@ pub fn merge(mut base: Attributes, extra: &Attributes) -> Attributes {
 static LINE_BREAK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\r?\n").unwrap());
 static WHITESPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\s+").unwrap());
 static RECORD_SPECIAL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"[\\{}|<>" ]"#).unwrap());
-static PORT_NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[A-Za-z_][A-Za-z0-9_]*$").unwrap());
+static PORT_NAME: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new("^[A-Za-z_][A-Za-z0-9_]*$").unwrap());
 
 /// A DOT ID as a quoted string, which allows any name. Backslashes are doubled, so labels and tooltips, which
 /// interpret escapes such as \N, show them as they are.
@@ -81,7 +85,11 @@ pub fn attribute_list(attributes: &Attributes) -> String {
         .iter()
         .filter_map(|(name, value)| value.as_ref().map(|v| format!("{name}={}", value_text(v))))
         .collect();
-    if items.is_empty() { String::new() } else { format!(" [{}]", items.join(", ")) }
+    if items.is_empty() {
+        String::new()
+    } else {
+        format!(" [{}]", items.join(", "))
+    }
 }
 
 fn value_text(value: &AttributeValue) -> String {
