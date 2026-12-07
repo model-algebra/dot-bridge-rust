@@ -1,0 +1,115 @@
+[
+  {
+    "metadata": {
+      "name": "Venue",
+      "version": "1.0.0",
+      "schema": "events",
+      "description": "Places \"events\" happen at"
+    },
+    "fields": [
+      {
+        "name": "id",
+        "type": "INT32",
+        "constraints": {
+          "primaryKey": true,
+          "identity": "byDefault"
+        }
+      },
+      {
+        "name": "name",
+        "type": "STRING",
+        "parameters": {
+          "length": 100
+        },
+        "constraints": {
+          "nullable": false,
+          "unique": true
+        }
+      },
+      {
+        "name": "address",
+        "type": "OBJECT",
+        "parameters": {
+          "ref": "Address"
+        }
+      },
+      {
+        "name": "tags",
+        "type": "ARRAY",
+        "parameters": {
+          "items": {
+            "type": "OBJECT",
+            "parameters": {
+              "ref": "Tag"
+            }
+          }
+        }
+      },
+      {
+        "name": "parentId",
+        "type": "INT32",
+        "constraints": {
+          "foreignKey": {
+            "ref": "Venue",
+            "field": "id",
+            "onDelete": "setNull"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "metadata": {
+      "name": "Seat",
+      "version": "1.0.0"
+    },
+    "fields": [
+      {
+        "name": "venueId",
+        "type": "INT32",
+        "constraints": {
+          "foreignKey": {
+            "ref": "Venue",
+            "field": "id",
+            "onDelete": "cascade",
+            "onUpdate": "noAction"
+          }
+        }
+      },
+      {
+        "name": "number",
+        "type": "INT16"
+      },
+      {
+        "name": "price range",
+        "type": "DECIMAL",
+        "parameters": {
+          "precision": 8,
+          "scale": 2
+        }
+      }
+    ],
+    "constraints": [
+      {
+        "name": "seat_pk",
+        "type": "primaryKey",
+        "fields": [
+          "venueId",
+          "number"
+        ]
+      }
+    ]
+  },
+  {
+    "metadata": {
+      "name": "Address",
+      "version": "1.0.0"
+    },
+    "fields": [
+      {
+        "name": "city",
+        "type": "STRING"
+      }
+    ]
+  }
+]
