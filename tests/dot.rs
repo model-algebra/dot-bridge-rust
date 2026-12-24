@@ -161,6 +161,10 @@ fn type_texts() {
         "ARRAY(STRING(5))"
     );
     assert_eq!(
+        type_text("RANGE", p(json!({ "items": { "type": "DATE" } })).as_ref()),
+        "RANGE(DATE)"
+    );
+    assert_eq!(
         type_text("ENUM", p(json!({ "values": ["A"] })).as_ref()),
         "ENUM"
     );

@@ -463,7 +463,7 @@ pub fn type_text(kind: &str, parameters: Option<&Map<String, Value>>) -> String 
             Some(r) => format!("OBJECT({r})"),
             None => "OBJECT".into(),
         },
-        "ARRAY" => match parameters
+        "ARRAY" | "RANGE" => match parameters
             .get("items")
             .and_then(|i| i.get("type"))
             .and_then(Value::as_str)
@@ -472,9 +472,9 @@ pub fn type_text(kind: &str, parameters: Option<&Map<String, Value>>) -> String 
                 let item_parameters = parameters["items"]
                     .get("parameters")
                     .and_then(Value::as_object);
-                format!("ARRAY({})", type_text(item_kind, item_parameters))
+                format!("{kind}({})", type_text(item_kind, item_parameters))
             }
-            None => "ARRAY".into(),
+            None => kind.to_string(),
         },
         other => other.to_string(),
     }
